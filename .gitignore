@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+backend/data/
+backend/.pytest_cache/
+frontend/node_modules/
+frontend/dist/
+.DS_Store
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+audit.key

@@ -1,0 +1,122 @@
+{
+  "version": "ml-dose-v1",
+  "trained_at": "2026-12-09T08:29:54.001525+00:00",
+  "people": 600,
+  "rows": 9582,
+  "training_rows": 6246,
+  "validation_rows": 1441,
+  "test_rows": 1895,
+  "selected_model": "hist-gradient-absolute",
+  "target_mode": "log_ratio_to_lag1",
+  "validation_mae_by_candidate": {
+    "hist-gradient-squared": 0.125226496045567,
+    "hist-gradient-absolute": 0.12125459733444677,
+    "random-forest": 0.12683249291152263,
+    "extra-trees": 0.12825757659441908
+  },
+  "features": [
+    "lag1",
+    "lag2",
+    "lag3",
+    "mean3",
+    "std3",
+    "trend",
+    "max3",
+    "mean5",
+    "long_mean",
+    "shock",
+    "last_year",
+    "next_year",
+    "gap_years",
+    "history_count",
+    "prev_internal",
+    "dept_RADIOTERAPIJA",
+    "dept_KARDIOLOGIJA",
+    "dept_ANGIO SALA",
+    "dept_NUKLEARNA MEDICINA",
+    "dept_ORTOPEDIJA",
+    "dept_OPERACIONI BLOK",
+    "dept_GRUDNA HIRURGIJA",
+    "dept_GASTROENTEROLOGIJA"
+  ],
+  "departments": [
+    "RADIOTERAPIJA",
+    "KARDIOLOGIJA",
+    "ANGIO SALA",
+    "NUKLEARNA MEDICINA",
+    "ORTOPEDIJA",
+    "OPERACIONI BLOK",
+    "GRUDNA HIRURGIJA",
+    "GASTROENTEROLOGIJA"
+  ],
+  "data_hash": "af65055bd1cfc6003c36fb6ec8f04063c4fa4a820d4f6b7951e3a0239004ed85",
+  "residual_q05": -0.18421223573113862,
+  "residual_q95": 0.21176373583165684,
+  "metrics": {
+    "model": {
+      "mae": 0.1326835262912637,
+      "rmse": 0.27146314166674473,
+      "bias": -0.02940267637520983
+    },
+    "baseline_last": {
+      "mae": 0.14871240105540898,
+      "rmse": 0.28591426284676397,
+      "bias": -0.0021266490765171524
+    },
+    "baseline_weighted": {
+      "mae": 0.16464749340369392,
+      "rmse": 0.3014889497268314,
+      "bias": -0.009150923482849597
+    },
+    "temporal_2021_2025": {
+      "mae": 0.13654734587918363,
+      "rmse": 0.2564625017830144,
+      "bias": -0.04443271890601151,
+      "coverage_90": 0.8894830659536542
+    },
+    "coverage_90": 0.8934036939313984,
+    "mean_interval_width": 0.46953081333745667,
+    "by_department": {
+      "RADIOTERAPIJA": {
+        "mae": 0.08509026484055812,
+        "rmse": 0.15282824421018748,
+        "bias": -0.010150245605097847
+      },
+      "KARDIOLOGIJA": {
+        "mae": 0.18609018821750498,
+        "rmse": 0.3605983138554491,
+        "bias": -0.03745716408043507
+      },
+      "ANGIO SALA": {
+        "mae": 0.2702440863792727,
+        "rmse": 0.4853090722288299,
+        "bias": -0.04570235585883672
+      },
+      "NUKLEARNA MEDICINA": {
+        "mae": 0.14862560283016052,
+        "rmse": 0.27164517690681045,
+        "bias": -0.04893624672289501
+      },
+      "ORTOPEDIJA": {
+        "mae": 0.09916871694504298,
+        "rmse": 0.21476137705928205,
+        "bias": -0.036460293196638724
+      },
+      "OPERACIONI BLOK": {
+        "mae": 0.09389572961574366,
+        "rmse": 0.17289675406819227,
+        "bias": -0.013611940001222428
+      },
+      "GRUDNA HIRURGIJA": {
+        "mae": 0.11307662709741066,
+        "rmse": 0.20852217038658238,
+        "bias": -0.024420834333355457
+      },
+      "GASTROENTEROLOGIJA": {
+        "mae": 0.06551795431051745,
+        "rmse": 0.117098497184303,
+        "bias": -0.010871966578568825
+      }
+    }
+  }
+}
