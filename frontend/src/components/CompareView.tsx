@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import type { Bootstrap, ScopeView } from "../types";
 import { t } from "../lib/i18n";
 import { latestDoctorDoses, type DoctorDoseRow } from "../lib/doseAlerts";
-import { formatDoseValue, formatPercent } from "../lib/format";
+import { departmentLabel, formatDoseValue, formatPercent } from "../lib/format";
 import { DoseAlertsPanel } from "./DoseAlertsPanel";
 import { EmptyState } from "./EmptyState";
 import { SearchIcon } from "./Icons";
@@ -26,6 +26,7 @@ function statusLabel(level: DoctorDoseRow["level"]): string {
 
 export function CompareView({ scopes, boot, onOpenScope }: CompareViewProps) {
   const limit = Number(boot?.config.limit.value ?? 20) || 20;
+  const careerLimit = Number(boot?.config.career_limit?.value ?? Number.NaN);
   const rows = useMemo(() => latestDoctorDoses(scopes, limit), [scopes, limit]);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -35,7 +36,8 @@ export function CompareView({ scopes, boot, onOpenScope }: CompareViewProps) {
     const needle = query.trim().toLowerCase();
     const next = rows.filter((row) => {
       if (needle) {
-        const haystack = `${row.person} ${row.department} ${row.badge}`.toLowerCase();
+        const haystack =
+          `${row.person} ${row.department} ${departmentLabel(row.department)} ${row.badge}`.toLowerCase();
         if (!haystack.includes(needle)) return false;
       }
       if (filter === "near") return row.level === "near";
@@ -46,7 +48,9 @@ export function CompareView({ scopes, boot, onOpenScope }: CompareViewProps) {
     if (sort === "name") return [...next].sort((a, b) => a.person.localeCompare(b.person));
     if (sort === "department") {
       return [...next].sort(
-        (a, b) => a.department.localeCompare(b.department) || a.person.localeCompare(b.person),
+        (a, b) =>
+          departmentLabel(a.department).localeCompare(departmentLabel(b.department)) ||
+          a.person.localeCompare(b.person),
       );
     }
     return next;
@@ -166,6 +170,10 @@ export function CompareView({ scopes, boot, onOpenScope }: CompareViewProps) {
                   <th>{t("Department")}</th>
                   <th>{t("Year")}</th>
                   <th className="is-numeric">{t("Annual dose")}</th>
+                  <th className="is-numeric">
+                    {t("Career")}
+                    {Number.isFinite(careerLimit) ? ` · ${formatDoseValue(careerLimit, 0)} mSv` : ""}
+                  </th>
                   <th>{t("Share of limit")}</th>
                   <th>{t("Status")}</th>
                   <th>{t("Badge")}</th>
@@ -196,11 +204,27 @@ export function CompareView({ scopes, boot, onOpenScope }: CompareViewProps) {
                         <span>{row.person}</span>
                       </span>
                     </td>
-                    <td className="compare-dept">{row.department}</td>
+                    <td className="compare-dept">{departmentLabel(row.department)}</td>
                     <td className="mono">{row.year}</td>
                     <td className="mono is-numeric">
                       {row.value !== null ? formatDoseValue(row.value, 2) : "—"}{" "}
                       {row.value !== null ? <span className="compare-unit">mSv</span> : null}
+                    </td>
+                    <td className="mono is-numeric">
+                      {row.careerValue !== null ? formatDoseValue(row.careerValue, 2) : "—"}
+                      {row.careerPercent !== null ? (
+                        <span
+                          className={`compare-career-percent${
+                            row.careerPercent !== null && row.careerPercent >= 100
+                              ? " is-critical"
+                              : row.careerPercent !== null && row.careerPercent >= 80
+                                ? " is-near"
+                                : ""
+                          }`}
+                        >
+                          {formatPercent(row.careerPercent / 100)}
+                        </span>
+                      ) : null}
                     </td>
                     <td>
                       <div className="compare-share">

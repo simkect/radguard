@@ -1,13 +1,13 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Bootstrap, IngestResponse, LegacyIngestResponse, Role, ScopeView } from "../types";
 import { ApiError, api } from "../lib/api";
 import { INGEST_LIMITS, inspectZip, type ZipInspection } from "../lib/zip";
-import { canIngest, formatDateTime, formatDose, shortId, truncateMiddle } from "../lib/format";
+import { canIngest, departmentLabel, formatDateTime, formatDose, shortId, truncateMiddle } from "../lib/format";
 import { InlineBanner } from "./InlineBanner";
 import { StatusChip } from "./StatusChip";
 import { AlertIcon, CheckIcon, IngestIcon, LockIcon, UploadIcon, XIcon } from "./Icons";
 import { EmptyState } from "./EmptyState";
-import { t } from "../lib/i18n";
+import { t, useLanguage } from "../lib/i18n";
 
 export interface IngestViewProps {
   role: Role;
@@ -18,6 +18,9 @@ export interface IngestViewProps {
 }
 
 type GateState = "pass" | "fail" | "server" | "unknown";
+
+const DEFAULT_MANUAL_PROVIDER = { en: "Manual", me: "Ručno" } as const;
+const DEFAULT_EPD_PERSON = { en: "EPD user", me: "EPD korisnik" } as const;
 
 interface GateItem {
   key: string;
@@ -80,6 +83,8 @@ export function IngestView({ role, boot, onOpenScope, onRefresh, notify }: Inges
 
   const allowed = canIngest(role);
   const isLegacy = file?.name.toLowerCase().endsWith(".doc") ?? false;
+  const { lang } = useLanguage();
+  const previousLang = useRef(lang);
 
   const [manual, setManual] = useState({
     badge: "",
@@ -90,7 +95,7 @@ export function IngestView({ role, boot, onOpenScope, onRefresh, notify }: Inges
     periodEnd: "2026-03-31",
     value: "",
     unit: "mSv",
-    provider: "Ručno",
+    provider: DEFAULT_MANUAL_PROVIDER[lang],
     eventId: "",
     serial: "",
     conversion: "conv-1",
@@ -101,9 +106,23 @@ export function IngestView({ role, boot, onOpenScope, onRefresh, notify }: Inges
 
   const [epdDevice, setEpdDevice] = useState("EPD-9001");
   const [epdBadge, setEpdBadge] = useState("B-EPD");
-  const [epdPerson, setEpdPerson] = useState("EPD korisnik");
+  const [epdPerson, setEpdPerson] = useState<string>(DEFAULT_EPD_PERSON[lang]);
   const [epdResult, setEpdResult] = useState<string | null>(null);
   const [epdBusy, setEpdBusy] = useState(false);
+
+  useEffect(() => {
+    if (previousLang.current === lang) return;
+    const old = previousLang.current;
+    previousLang.current = lang;
+    setManual((current) =>
+      current.provider === DEFAULT_MANUAL_PROVIDER[old]
+        ? { ...current, provider: DEFAULT_MANUAL_PROVIDER[lang] }
+        : current,
+    );
+    setEpdPerson((current) =>
+      current === DEFAULT_EPD_PERSON[old] ? DEFAULT_EPD_PERSON[lang] : current,
+    );
+  }, [lang]);
 
   const setManualField = (key: string, value: string) =>
     setManual((current) => ({ ...current, [key]: value }));
@@ -808,7 +827,7 @@ export function IngestView({ role, boot, onOpenScope, onRefresh, notify }: Inges
                 <div className="label">{t("Departments")}</div>
                 <div className="legacy-departments">
                   {legacyResult.departments.length
-                    ? legacyResult.departments.join(" · ")
+                    ? legacyResult.departments.map(departmentLabel).join(" · ")
                     : t("unavailable")}
                 </div>
               </div>

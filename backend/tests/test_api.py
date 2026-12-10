@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+from decimal import Decimal
 import json
 import secrets
 import time
@@ -285,6 +286,46 @@ def test_manual_entry_and_epd_telemetry(client, service):
         },
     )
     assert again.json()["results"][0]["dedup"] is True
+
+
+def test_scope_view_reports_lifetime_cumulative(service):
+    service.world.config.career_limit_mSv = Decimal("200")
+    add_reading(
+        service,
+        reading_payload(
+            badge="B-CAREER",
+            person="Career Person",
+            value="0.50",
+            event="career-2024",
+            period=("2024-01-01", "2024-12-31"),
+        ),
+    )
+    _rid, scope = add_reading(
+        service,
+        reading_payload(
+            badge="B-CAREER",
+            person="Career Person",
+            value="1.00",
+            event="career-2025",
+            period=("2025-01-01", "2025-12-31"),
+        ),
+    )
+    add_reading(
+        service,
+        reading_payload(
+            badge="CETI-INT-CAREER",
+            person="Career Person",
+            value="9.00",
+            event="career-internal",
+            placement="internal",
+            period=("2025-01-01", "2025-12-31"),
+        ),
+    )
+    career = service.scope_view(scope)["career"]
+    assert career["cumulative_mSv"] == 1.5
+    assert career["years"] == 2
+    assert career["limit_mSv"] == "200"
+    assert career["fraction"] == pytest.approx(0.0075)
 
 
 def test_forecast_uses_trained_ml_artifact(client, service):

@@ -1,6 +1,6 @@
 import { t } from "../lib/i18n";
 import type { DoctorDoseRow } from "../lib/doseAlerts";
-import { formatDoseValue, formatPercent } from "../lib/format";
+import { departmentLabel, formatDoseValue, formatPercent } from "../lib/format";
 import { AlertIcon, ArrowRightIcon } from "./Icons";
 
 export interface DoseAlertsPanelProps {
@@ -66,7 +66,7 @@ export function DoseAlertsPanel({ rows, limit, onOpenScope, compact = false }: D
                     <span className="dose-alert-person">
                       <span>{row.person}</span>
                       <span className="dose-alert-meta">
-                        {row.department} · {row.badge}
+                        {departmentLabel(row.department)} · {row.badge}
                       </span>
                     </span>
                     <span className="dose-alert-value">
@@ -103,7 +103,7 @@ export function DoseAlertsPanel({ rows, limit, onOpenScope, compact = false }: D
                     <span className="dose-alert-person">
                       <span>{row.person}</span>
                       <span className="dose-alert-meta">
-                        {row.department} · {row.badge}
+                        {departmentLabel(row.department)} · {row.badge}
                       </span>
                     </span>
                     <span className="dose-alert-value">

@@ -167,6 +167,11 @@ def create_app(service: RadGuardService | None = None, auth: Auth | None = None)
             limit_mSv=Decimal(20),
             limit_name="annual effective dose limit",
             limit_version="2026.1",
+            career_limit_mSv=Decimal(os.environ.get("RADGUARD_CAREER_LIMIT", "200")),
+            career_limit_name=os.environ.get(
+                "RADGUARD_CAREER_LIMIT_NAME", "career effective dose limit"
+            ),
+            career_limit_version=os.environ.get("RADGUARD_CAREER_LIMIT_VERSION", "2026.1"),
             provider="DemoDosimetry",
             rso_exception_permitted=True,
             forecasts_enabled=os.environ.get("RADGUARD_FORECASTS", "1") != "0",

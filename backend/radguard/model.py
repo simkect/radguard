@@ -323,6 +323,9 @@ class Config:
     limit_mSv: Decimal | None = None
     limit_name: str = "annual effective dose limit"
     limit_version: str = "0"
+    career_limit_mSv: Decimal | None = None
+    career_limit_name: str = "career effective dose limit"
+    career_limit_version: str = "0"
     provider: str = "UNSET"
     semantics: EdgeSemantics = EdgeSemantics.SINGLE_PREDECESSOR
     rso_exception_permitted: bool = False
@@ -345,6 +348,12 @@ class Config:
                 "value": str(self.limit_mSv) if self.limit_mSv is not None else None,
                 "name": self.limit_name,
                 "version": self.limit_version,
+                "unit": QUANTITY_UNITS.get(self.quantity, "mSv"),
+            },
+            "career_limit": {
+                "value": str(self.career_limit_mSv) if self.career_limit_mSv is not None else None,
+                "name": self.career_limit_name,
+                "version": self.career_limit_version,
                 "unit": QUANTITY_UNITS.get(self.quantity, "mSv"),
             },
             "provider": self.provider,

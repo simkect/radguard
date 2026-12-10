@@ -347,3 +347,36 @@ export function dominantClassification(
 export function factLabel(type: string): string {
   return type.replace(/\./g, " · ");
 }
+
+const DEPARTMENT_LABELS: Record<string, { en: string; me: string }> = {
+  RADIOTERAPIJA: { en: "Radiotherapy", me: "Radioterapija" },
+  KARDIOLOGIJA: { en: "Cardiology", me: "Kardiologija" },
+  "ANGIO SALA": { en: "Angio room", me: "Angio sala" },
+  "NUKLEARNA MEDICINA": { en: "Nuclear medicine", me: "Nuklearna medicina" },
+  ORTOPEDIJA: { en: "Orthopedics", me: "Ortopedija" },
+  "OPERACIONI BLOK": { en: "Operating block", me: "Operacioni blok" },
+  "GRUDNA HIRURGIJA": { en: "Thoracic surgery", me: "Grudna hirurgija" },
+  GASTROENTEROLOGIJA: { en: "Gastroenterology", me: "Gastroenterologija" },
+};
+
+/** Display labels for department values stored in the source records. */
+export function departmentLabel(value: string | null | undefined): string {
+  if (!value) return "—";
+  const entry = DEPARTMENT_LABELS[value];
+  if (!entry) return value;
+  return getLang() === "me" ? entry.me : entry.en;
+}
+
+const SOURCE_KIND_LABELS: Record<string, { en: string; me: string }> = {
+  manual: { en: "Manual entry", me: "Ručni unos" },
+  docx: { en: "Word document", me: "Word dokument" },
+  epd: { en: "EPD telemetry", me: "EPD telemetrija" },
+  legacy_doc: { en: "Legacy .doc", me: "Stari .doc" },
+};
+
+export function sourceKindLabel(value: string | null | undefined): string {
+  if (!value) return "—";
+  const entry = SOURCE_KIND_LABELS[value];
+  if (!entry) return value;
+  return getLang() === "me" ? entry.me : entry.en;
+}

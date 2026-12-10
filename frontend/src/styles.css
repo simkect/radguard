@@ -3472,3 +3472,49 @@ select option { background: var(--panel); color: var(--ink); }
 }
 .dose-person-alert strong { display: block; font-size: 12px; }
 .dose-person-alert span { font-size: 11px; color: var(--ink-dim); }
+
+/* Career / lifetime cumulative dose */
+.career-cumulative {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 12px 0 14px;
+  padding: 11px 13px;
+  border: 1px solid rgba(var(--amber-rgb), 0.32);
+  border-radius: var(--radius-sm);
+  background: rgba(var(--amber-rgb), 0.06);
+}
+.career-cumulative > div:first-child { display: flex; flex-direction: column; gap: 3px; }
+.career-cumulative .label {
+  color: var(--faint);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.career-cumulative strong { color: var(--ink); font-size: 22px; font-weight: 600; line-height: 1; }
+.career-cumulative-unit { margin-left: 4px; color: var(--muted); font-size: 10px; font-weight: 400; }
+.career-cumulative-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; color: var(--muted); font-size: 10.5px; text-align: right; }
+.career-cumulative-meta span:first-child { color: var(--amber); font-weight: 600; }
+
+.compare-career-percent {
+  display: block;
+  margin-top: 1px;
+  color: var(--faint);
+  font-size: 9px;
+}
+
+.career-cumulative.is-near {
+  border-color: rgba(var(--amber-rgb), 0.55);
+}
+.career-cumulative.is-critical {
+  border-color: rgba(var(--red-rgb), 0.55);
+  background: var(--red-soft);
+}
+.career-cumulative.is-critical .career-cumulative-meta span:first-child,
+.career-cumulative.is-critical strong {
+  color: var(--red);
+}
+.compare-career-percent.is-near { color: var(--amber); }
+.compare-career-percent.is-critical { color: var(--red); font-weight: 600; }

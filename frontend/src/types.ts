@@ -180,6 +180,14 @@ export interface NotificationView {
   reason: string | null;
 }
 
+export interface CareerSummary {
+  cumulative_mSv: number;
+  limit_mSv: string | null;
+  fraction: number | null;
+  years: number;
+  unit: string;
+}
+
 export interface ScopeView {
   key: string;
   badge_id: string | null;
@@ -196,6 +204,7 @@ export interface ScopeView {
   calc: CalcState;
   eligibility: Eligibility | null;
   comparison: Comparison;
+  career?: CareerSummary | null;
   fence: number;
   notification: NotificationView | null;
   hidden: string | null;
@@ -214,6 +223,7 @@ export interface Config {
   config_version: string;
   quantity: string;
   limit: Limit;
+  career_limit?: Limit;
   provider: string;
   semantics: string;
   rso_exception_permitted: boolean;

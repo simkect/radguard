@@ -15,12 +15,14 @@ import {
   comparisonIsBreach,
   comparisonLabel,
   displayStateLabel,
+  departmentLabel,
   displayStateTone,
   formatDateTime,
   formatDose,
   formatDoseValue,
   formatPeriod,
   shortId,
+  sourceKindLabel,
 } from "../lib/format";
 import { useDialog } from "../lib/useDialog";
 import { EligibilityList } from "./EligibilityList";
@@ -534,7 +536,7 @@ export function ScopeDrawer({
                           <dt>{t("Source kind")}</dt>
                           <dd>
                             <ValueOrUnavailable
-                              value={activeReading?.source_kind ? t(activeReading.source_kind) : null}
+                              value={activeReading?.source_kind ? sourceKindLabel(activeReading.source_kind) : null}
                               reason={t("not recorded")}
                             />
                           </dd>
@@ -556,7 +558,7 @@ export function ScopeDrawer({
                         <dl className="record-meta-list">
                           <div>
                             <dt>{t("Department")}</dt>
-                            <dd>{String(activeReading?.evidence?.department ?? "—")}</dd>
+                            <dd>{departmentLabel(String(activeReading?.evidence?.department ?? ""))}</dd>
                           </div>
                           <div>
                             <dt>{t("Protocol")}</dt>

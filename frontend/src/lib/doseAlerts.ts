@@ -12,6 +12,8 @@ export interface DoctorDoseRow {
   percent: number | null;
   level: DoseAlertLevel;
   eligible: boolean;
+  careerValue: number | null;
+  careerPercent: number | null;
 }
 
 export const NEAR_LIMIT_FRACTION = 0.8;
@@ -51,6 +53,11 @@ export function latestDoctorDoses(scopes: ScopeView[], limit: number): DoctorDos
         ? Number(scope.calc.value)
         : null;
     const numeric = value !== null && Number.isFinite(value) && value > 0;
+    const careerValue = scope.career?.cumulative_mSv ?? null;
+    const careerPercent =
+      scope.career?.fraction !== null && scope.career?.fraction !== undefined
+        ? scope.career.fraction * 100
+        : null;
     rows.push({
       key: scope.key,
       person,
@@ -61,6 +68,8 @@ export function latestDoctorDoses(scopes: ScopeView[], limit: number): DoctorDos
       percent: numeric ? ((value as number) / limit) * 100 : null,
       level: numeric ? doseAlertLevel(value as number, limit) : "unavailable",
       eligible,
+      careerValue,
+      careerPercent,
     });
   }
 

@@ -32,6 +32,7 @@ from .model import (
     EdgeSemantics,
     Notification,
     NotificationStatus,
+    QUANTITY_UNITS,
     Reading,
     Role,
     Scope,
@@ -1502,6 +1503,36 @@ class RadGuardService:
         return self.store.verify()
 
     # ------------------------------------------------------------- read views
+    def _career_summary(self, person_ref: str | None, quantity: str) -> dict[str, Any] | None:
+        """Lifetime external cumulative dose, one latest computed scope per year."""
+        if not person_ref:
+            return None
+        by_year: dict[str, float] = {}
+        for sc in self.world.scopes.values():
+            if sc.key in self.world.hidden_scopes:
+                continue
+            rid = sc.active_reading_id
+            reading = self.world.readings.get(rid) if rid else None
+            if reading is None or reading.person_ref != person_ref:
+                continue
+            if reading.dose.quantity != quantity or reading.placement == "internal":
+                continue
+            calc = self.world.calcs.get(sc.key)
+            if calc is None or calc.status is not CalcStatus.COMPUTED or calc.value is None:
+                continue
+            year = reading.period_end[:4]
+            by_year[year] = max(by_year.get(year, 0.0), float(calc.value))
+        total = sum(by_year.values())
+        limit = self.world.config.career_limit_mSv
+        fraction = (total / float(limit)) if limit is not None and float(limit) > 0 else None
+        return {
+            "cumulative_mSv": round(total, 4),
+            "limit_mSv": str(limit) if limit is not None else None,
+            "fraction": round(fraction, 6) if fraction is not None else None,
+            "years": len(by_year),
+            "unit": QUANTITY_UNITS.get(self.world.config.quantity, "mSv"),
+        }
+
     def scope_view(self, scope: str, *, role: Role = Role.RSO) -> dict[str, Any]:
         w = self.world
         sc = w.scopes.get(scope)
@@ -1545,6 +1576,7 @@ class RadGuardService:
             "calc": calc.json(),
             "eligibility": result.json() if result else None,
             "comparison": comparison,
+            "career": self._career_summary(reading.person_ref if reading else None, w.config.quantity),
             "fence": sc.fence,
             "last_seq": self.store.max_scope_seq(scope),
             "notification": next(

@@ -57,6 +57,10 @@ function DepletionArc({
   intervalLabel,
   limitedHistory,
   careerAvailable,
+  careerFraction,
+  careerTotal,
+  careerLimit,
+  careerCount,
   modelApplicable,
   reason,
   total,
@@ -68,6 +72,10 @@ function DepletionArc({
   intervalLabel: string | null;
   limitedHistory: boolean;
   careerAvailable: boolean;
+  careerFraction: number | null;
+  careerTotal: number;
+  careerLimit: number;
+  careerCount: number;
   modelApplicable: boolean;
   reason: string | null;
   total: number;
@@ -85,6 +93,8 @@ function DepletionArc({
   const intervalEnd = interval ? START + Math.max(0, Math.min(1, interval[1])) * SWEEP : null;
   const scopeCount = `${count} ${count === 1 ? t("scope") : t("scopes")}`;
   const hasInterval = Boolean(interval && !limitedHistory);
+  const careerClamped = Math.max(0, Math.min(1, careerFraction ?? 0));
+  const careerEnd = START + careerClamped * SWEEP;
 
   return (
     <div className="arc-wrap">
@@ -116,8 +126,11 @@ function DepletionArc({
           d={arcPath(cx, cy, outer, START, START + SWEEP)}
           className={`arc-track arc-track-outer${careerAvailable ? "" : " arc-track-empty"}`}
         />
-        {careerAvailable ? (
-          <path d={arcPath(cx, cy, outer, START, START + SWEEP)} className="arc-career-value" />
+        {careerAvailable && careerClamped > 0 ? (
+          <path
+            d={arcPath(cx, cy, outer, START, Math.max(START + 0.01, careerEnd))}
+            className="arc-career-value"
+          />
         ) : null}
 
         {[0, 0.25, 0.5, 0.75, 1].map((tick) => {
@@ -162,7 +175,9 @@ function DepletionArc({
           <span className="arc-legend-text">
             <span className="arc-legend-label">{t("Career ring")}</span>
             <span className="arc-legend-detail">
-              {careerAvailable ? t("configured") : t("no career limit configured")}
+              {careerAvailable
+                ? `${formatDoseValue(careerTotal, 2)} / ${formatDoseValue(careerLimit, 0)} ${unit} · ${formatPercent(careerFraction ?? 0)} · ${careerCount} ${t("years")}`
+                : t("no career limit configured")}
             </span>
           </span>
         </li>
@@ -277,6 +292,16 @@ export function PhysicianView({ scopes, boot, role, onOpenScope }: PhysicianView
   }, [visibleScopes]);
   const limit = boot ? Number(boot.config.limit.value) : Number.NaN;
   const fraction = Number.isFinite(limit) && limit > 0 ? cumulative.total / limit : Number.NaN;
+  const career = selectedScope?.career ?? null;
+  const careerLimit = career?.limit_mSv
+    ? Number(career.limit_mSv)
+    : Number(boot?.config.career_limit?.value ?? Number.NaN);
+  const careerFallback = doseHistory.reduce((sum, point) => sum + (point.external ?? 0), 0);
+  const careerTotal = career?.cumulative_mSv ?? careerFallback;
+  const careerCount = career?.years ?? doseHistory.filter((point) => point.external !== null).length;
+  const careerFraction =
+    career?.fraction ?? (Number.isFinite(careerLimit) && careerLimit > 0 ? careerTotal / careerLimit : null);
+  const careerAvailable = Number.isFinite(careerLimit) && careerLimit > 0;
 
   useEffect(() => {
     if (!selectedScope) {
@@ -454,6 +479,35 @@ export function PhysicianView({ scopes, boot, role, onOpenScope }: PhysicianView
                 {formatPercent(fraction)} {t("of annual limit")}
               </div>
             </div>
+            <div
+              className={`career-cumulative${
+                careerFraction !== null && careerFraction >= 1
+                  ? " is-critical"
+                  : careerFraction !== null && careerFraction >= 0.8
+                    ? " is-near"
+                    : ""
+              }`}
+            >
+              <div>
+                <span className="label">{t("Career cumulative dose")}</span>
+                <strong>
+                  {formatDoseValue(careerTotal, 2)}
+                  <span className="career-cumulative-unit">{boot.config.limit.unit}</span>
+                </strong>
+              </div>
+              <div className="career-cumulative-meta">
+                <span>
+                  {careerAvailable
+                    ? `${formatPercent(careerFraction ?? 0)} ${t("of career limit")}`
+                    : t("no career limit configured")}
+                </span>
+                <span>
+                  {careerAvailable
+                    ? `${formatDoseValue(careerLimit, 0)} ${boot.config.limit.unit} · ${careerCount} ${t("years")}`
+                    : t("career limit is not present in the configuration")}
+                </span>
+              </div>
+            </div>
             <dl className="cumulative-facts">
               <div>
                 <dt>{t("configured limit")}</dt>
@@ -464,6 +518,14 @@ export function PhysicianView({ scopes, boot, role, onOpenScope }: PhysicianView
               <div>
                 <dt>{t("limit name")}</dt>
                 <dd>{t(boot.config.limit.name)}</dd>
+              </div>
+              <div>
+                <dt>{t("Career limit")}</dt>
+                <dd className="mono">
+                  {careerAvailable
+                    ? `${formatDoseValue(careerLimit, 0)} ${boot.config.limit.unit}`
+                    : t("not configured")}
+                </dd>
               </div>
               <div>
                 <dt>{t("limit version")}</dt>
@@ -496,7 +558,11 @@ export function PhysicianView({ scopes, boot, role, onOpenScope }: PhysicianView
               interval={interval}
               intervalLabel={forecast.data?.uncertainty?.label ?? null}
               limitedHistory={Boolean(forecast.data?.limited_history)}
-              careerAvailable={false}
+              careerAvailable={careerAvailable}
+              careerFraction={careerFraction}
+              careerTotal={careerTotal}
+              careerLimit={careerLimit}
+              careerCount={careerCount}
               modelApplicable={modelApplicable}
               reason={
                 forecast.status === "error"
@@ -511,7 +577,7 @@ export function PhysicianView({ scopes, boot, role, onOpenScope }: PhysicianView
             />
             <p className="inline-note">
               {t(
-                "The annual ring uses observed cumulative dose against the configured annual limit. No career limit is present in the configuration, so the career ring is intentionally empty.",
+                "The inner ring uses the selected year's observed external cumulative dose against the annual limit. The outer career ring sums the latest external reading for every year and compares it with the configured career limit.",
               )}
             </p>
           </div>
